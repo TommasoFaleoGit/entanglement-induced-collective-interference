@@ -1,0 +1,40 @@
+function S = occupation_list_out_tomos(R,n)
+    % n is the number of modes for the unextended unitary
+    % R is the mode occupation list of the state (if losses are considered
+    % then is R_ext)
+
+    S = struct('OccupationList',[]);
+
+    n_ext = size(R,2);
+    n_ratio = n_ext/n;
+    R_pair = zeros(1,n_ext/2);
+
+    index = 1:2:size(R,2);
+
+    for k = 1:size(R,1)
+        for r = index
+            R_pair(index==r) = R(r)+R(r+1);
+        end
+    
+        R_pair_reduced = R_pair(1:n_ratio:end);
+    
+        for r = 1:length(R_pair_reduced)
+            if r==1
+                s_comb = combinator(int8(max(R_pair_reduced(r))+1),2*n_ratio)-1;
+                s_logic = sum(s_comb,2)==max(R_pair_reduced(r));
+                S = s_comb(s_logic,:);
+            else
+                s_comb = combinator(int8(max(R_pair_reduced(r))+1),2*n_ratio)-1;
+                s_logic = sum(s_comb,2)==max(R_pair_reduced(r));
+                S_support = s_comb(s_logic,:);
+                S = combvec(S_support',S')';
+            end
+        end
+    end
+
+    S = flip(S,2);
+
+    warning('off','all')
+    warning
+
+end
