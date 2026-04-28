@@ -1,5 +1,13 @@
+% COLLECTIVEINTERFERENCE  Lossless N-fold coincidence probability vs. collective phase.
+%   Reference simulation. Computes the multi-photon interference pattern for an
+%   arbitrary input occupation list R through a network of n/2 balanced beam
+%   splitters, treating polarisation as an internal (2-level) degree of freedom.
+%   Edit the parameters in the "Generalities" section and Run.
+%
+%   See also collectiveInterference_Polarization_modes, ExperimentSimulation_Tomos.
+
 close all; clearvars; clc;
-addpath('P:\Share\Users\Tommaso Faleo\Coding\Matlab Scripts\Collective interference Tommaso\Functions\')
+addpath(genpath(fileparts(mfilename('fullpath'))));
 
 %% Generalities
 % parameters input state
@@ -35,34 +43,17 @@ S_mod = multinomialcoeff(N,S);
 % Basis vector states
 i1 = [1 0]';
 i2 = [0 1]';
-%phase = [pi];
 
 % Internal assignment list
-%I = int_state_list_general(N,R);
-% I = int_state_list(E,R);
-% I_general = int_state_list_general(N,R);
-%I_dist = [1 2 1 2];
-%[I,I_transv,raw_bar_cI,raw_cI] = int_state_old(R); %% changed 23.08.22 in favor of int_state(R), which considers zeros in R 
 [I,I_transv,raw_bar_cI,raw_cI] = int_state(R);
 [c_I,bar_c_I] = phaseAddition(R,I_transv,raw_cI,raw_bar_cI,phase);
-%%
 I_vec = vec_state(I,i1,i2);
-%I_vec_dist = vec_state(I_dist,i1,i2);
-
-% Probability amplitudes
-%cI = coeff_int_state_general(R,I,phase,n);
-% cI = coeff_int_state(R,I,phase);
-%cI_dist = 1;
 
 % Internal state superposition
 Omega = superposition(R,SigmaR,indexR,I_transv,c_I,i1,i2);
-%Omega_dist = int_vec_state(SigmaR,indexR,I_dist,I_vec_dist,cI_dist,i1,i2);
 
 %% Reduced external matrix
-%rho_e = rho_coeff_bar(SigmaR,Omega,R_mod);
 rho_e = rho_coeff(SigmaR,Omega,R_mod);
-%rho_e_dist = rho_coeff(EpsilonR,Omega_dist,R_mod);
-%p = prob_vec_bar(indexR,S_mod,rho_e,U,E,F);
 p = prob_vec(indexR,S_mod,rho_e,U,E,F);
 index_coinc = find(sum(S>=ones(n,1)',2)==n);
 %pc = sum(p(index_coinc))

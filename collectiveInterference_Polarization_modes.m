@@ -1,5 +1,14 @@
+% COLLECTIVEINTERFERENCE_POLARIZATION_MODES  Polarisation encoded in extra spatial modes.
+%   Equivalent to collectiveInterference, but the polarisation degree of
+%   freedom is doubled into 2n spatial modes so the unitary is built directly
+%   on a 2n x 2n basis. Useful for handling polarisation-dependent splitting
+%   ratios (r_p1, r_p2) and as a cross-check of the native internal-state
+%   encoding.
+%
+%   See also collectiveInterference.
+
 close all; clearvars; clc;
-addpath('P:\Share\Users\Tommaso Faleo\Coding\Matlab Scripts\Collective interference Tommaso\Functions\')
+addpath(genpath(fileparts(mfilename('fullpath'))));
 %% Generalities
 % number of input particles and modes
 N = 4;                                  %number input particles

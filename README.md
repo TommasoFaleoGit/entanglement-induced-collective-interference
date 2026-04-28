@@ -1,92 +1,129 @@
 # Entanglement-induced collective interference
 
+Codebase used to analyse the experimental results found in the paper [Entanglement-induced collective many-body interference](https://www.science.org/doi/10.1126/sciadv.adp9030).
 
+## General overview
 
-## Getting started
+The simulations consider $N$-photon states ($N \geq 4$, with even $N$) distributed in $m$ spatial modes corresponding to the input port of $m/2$ separate balanced beam splitters. The quantum state of the $N$-photon input, as well as its evolution through the beam splitters are expressed in terms of the formalism introduced in the [PhD Thesis](https://ulb-dok.uibk.ac.at/ulbtirolhs/content/titleinfo/3576984) of Christoph Dittel.
+Dittel's formalism allows the calculation of the state evolution by simultaneously taking into account its external (spatial mode) and internal (polarisation) degrees of freedom, which is essential here to simulate the partial distinguishability and entanglement of photons in the polarisation degree of freedom. Alternatively, the internal state can be modelled by encoding the information in additional input and output modes.
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+## Quickstart
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
-
-## Add your files
-
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
-
-```
-cd existing_repo
-git remote add origin https://git.uibk.ac.at/exphys/_photonics/_analysis/entanglement-induced-collective-interference.git
-git branch -M main
-git push -uf origin main
+```matlab
+% From the MATLAB command window, after cloning the repository:
+cd path/to/entanglement-induced-collective-interference
+Functions/build_mex          % one-time: compile the MEX accelerators
+collectiveInterference        % lossless reference simulation
 ```
 
-## Integrate with your tools
+The entry-point scripts add `Functions/` to the path themselves via
+`addpath(genpath(fileparts(mfilename('fullpath'))))`, so they work regardless
+of the current working directory. Edit the parameters at the top of each
+script to control the input occupation list, phase scan range, and
+measurement time.
 
-- [ ] [Set up project integrations](https://git.uibk.ac.at/exphys/_photonics/_analysis/entanglement-induced-collective-interference/-/settings/integrations)
+## Repository layout
 
-## Collaborate with your team
+```
+.
+├── collectiveInterference.m                    % Lossless reference simulation
+├── collectiveInterference_Polarization_modes.m % Polarisation as extra modes
+├── ExperimentSimulation_Tomos.m                % Full lossy + tomography simulation
+├── ParametersEstimation.m                      % Optimization of losses/BS/power
+├── CalculationVisibility.m                     % Visibility from rates × probabilities
+├── Functions/                                  % Library of helper routines + MEX sources
+├── LICENSE                                     % MIT licence
+├── THIRD_PARTY_NOTICES.md                      % Attribution for bundled FEX utilities
+└── CITATION.cff                                % Citation metadata
+```
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Automatically merge when pipeline succeeds](https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
+## Requirements
 
-## Test and Deploy
+- **MATLAB** (tested on R2021+).
+- **Parallel Computing Toolbox** — every probability evaluation uses `parfor`.
+- **Optimization Toolbox** and **Global Optimization Toolbox** — required by `ParametersEstimation.m` (`fmincon`, `ga`, `MultiStart`, `patternsearch`).
+- **Curve Fitting Toolbox** — required by `ExperimentSimulation_Tomos.m` to fit visibilities.
+- **Symbolic Math Toolbox** — used to express the SPDC emission probabilities.
+- A C/C++ compiler configured for MATLAB MEX (run `mex -setup` once if not already configured). The two MEX accelerators (`VChooseKO`, `cumsumall`) are built from source by running `Functions/build_mex` after cloning. No prebuilt binaries are shipped — they would be platform-specific anyway.
 
-Use the built-in continuous integration in GitLab.
+## Top-level scripts
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/index.html)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing(SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+All scripts are run from the MATLAB editor (Run button) or the command window. They are mutually independent except for `CalculationVisibility.m`, which expects `pc_NN` workspace variables produced by `ExperimentSimulation_Tomos.m`.
 
-***
+### `collectiveInterference.m`
 
-# Editing this README
+The simplest entry point. Computes the lossless N-fold and k-fold coincidence probabilities for an arbitrary input occupation list `R` (e.g. `R = [2 1 1 2]`) as the collective phase $\phi_{\text{coll}}$ is scanned. Useful for verifying the formalism and exploring new occupation patterns. Plots the N-fold probability vs. phase and the per-output-event distribution.
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thank you to [makeareadme.com](https://www.makeareadme.com/) for this template.
+### `collectiveInterference_Polarization_modes.m`
 
-## Suggestions for a good README
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+Equivalent calculation in which the polarisation degree of freedom is encoded in extra spatial modes (so $U$ becomes $2n \times 2n$ instead of $n \times n$). Useful for handling polarisation-dependent splitting ratios (`r_p1`, `r_p2`). Provides a cross-check for the native internal-state encoding used elsewhere.
 
-## Name
-Choose a self-explaining name for your project.
+### `ExperimentSimulation_Tomos.m`
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+Full simulation of the four-photon experiment with realistic losses and per-arm tomography stages. For each relevant input occupation list
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+$$R \in \{[1\,0\,0\,1], [0\,1\,1\,0], [1\,1\,1\,1], [2\,0\,0\,2], [0\,2\,2\,0], [2\,1\,1\,2], [1\,2\,2\,1], [3\,0\,0\,3], [0\,3\,3\,0]\}$$
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+it calls `Functions/CoincCollectiveInt_Tomos.m`, which returns the four-, three-, two-fold and singles probabilities (with and without negative-mask, with and without tomography). Each pattern is weighted by the corresponding SPDC emission rate from the Sagnac sources (computed symbolically from the squeezing parameters $\gamma_1, \gamma_2$), multiplied by the measurement time, and then summed into experiment-equivalent count rates. Visibilities $V = (\max-\min)/(\max+\min)$ are extracted by fitting `a + b·cos(c·φ + d)` and propagating the uncertainties on the fit parameters. Multi-emission backgrounds (e.g. $R = [2\,0\,0\,2]$, $[3\,0\,0\,3]$) are subtracted in the "back-subtracted" plots. **This is the slowest script in the repository** — running it for `n_point = 30` and the full set of occupation lists takes hours even with parallel pools.
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+### `ParametersEstimation.m`
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+Fits the experimental setup parameters (4 input efficiencies, 4 output efficiencies, 2 BS reflectivities, 2 pump powers — 12 parameters total) by minimising the relative error between the simulated singles, two-folds, three-folds, and four-fold backgrounds and the measured values (hardcoded in the local `parametersEvaluation` function). Three solvers are provided:
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+1. `fmincon` (SQP) — local refinement.
+2. `ga` with `fmincon` hybrid — global search followed by local polish.
+3. `MultiStart` — bank of local searches from random starts (commented out by default).
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+The objective combines four-fold-background, three-folds, two-folds, and singles errors equally.
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+### `CalculationVisibility.m`
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+Combines per-Fock-sector coincidence probabilities (`pc_11`, `pc_20`, `pc_02`, …) with the SPDC photon rates to compute final coincidence counts for the two-source and three-source (heralded) configurations, including multi-pair-emission corrections and background subtraction. Reports the raw and back-subtracted visibility together with its propagated uncertainty. Run **after** `ExperimentSimulation_Tomos.m` has populated the workspace with the `pc_…` variables.
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+## How the calculation is structured
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+Every top-level script follows the same pipeline; only the unitary, the SPDC weights, and the post-processing differ.
+
+1. **Input state.** From the occupation list `R`, build the assignment list `E = assignment_list(R, N)` and the multinomial normalisation `R_mod = multinomialcoeff(N, R)`.
+2. **External transversal.** `[SigmaR, indexR] = transversal(R_ext, N)` enumerates orbit representatives of $E$ under permutations of identical-mode photons.
+3. **Internal transversal.** `[I, I_transv, raw_bar_cI, raw_cI] = int_state(R)` enumerates the internal-state transversal $\Iota(R)$ and the symmetry-multiplicity coefficients $\bar c_I$ and $c_I$.
+4. **Phase application.** `phaseAddition(...)` multiplies each transversal element by the appropriate $\exp(i\phi_k)$ factor for the current collective-phase value.
+5. **Internal superposition.** `superposition(...)` returns $\Omega(\sigma)$ — the internal-state vector associated with each external transversal element $\sigma$.
+6. **Reduced external density matrix.** `rho_coeff(SigmaR, Omega, R_mod)` builds $\rho_e(\sigma,\sigma') = \langle\Omega(\sigma')|\Omega(\sigma)\rangle / R_{\bmod}$.
+7. **Output probabilities.** `prob_vec(indexR, S_mod, rho_e, U, E, F)` evaluates, for each output assignment list $F$, the probability $p(F) = S_{\bmod}\sum_{\mu,\nu} \rho_e(\mu,\nu)\prod_k U_{F_k,E^\mu_k} U^*_{F_k,E^\nu_k}$.
+8. **Tomography (optional).** When tomography stages are present, `OutputProbabilities.m` propagates each output Fock event through a per-arm beam splitter (`unitary_tomos`) and partitions the result into N-fold, three-fold, two-fold and singles patterns (each with and without a "negative mask" enforcing zero counts elsewhere), via the index sets pre-computed by `coincIndexing.m`.
+
+The single-particle unitary $U$ is built once per simulation:
+
+- Lossless: a block-diagonal Hadamard $U = I_{n/2} \otimes \frac{1}{\sqrt 2}\begin{pmatrix}1 & 1 \\ 1 & -1\end{pmatrix}$.
+- Lossy: `unitary_losses(n, eta_in, eta_out, nu_bs)` returns a $3n \times 3n$ unitary whose blocks couple each pair of physical modes to two auxiliary loss modes via virtual beam splitters (input and output), with the central beam splitter having reflectivity `nu_bs(j)`.
+
+## Functions library
+
+`Functions/` contains the helper routines used by the top-level scripts:
+
+- **State enumeration** — `assignment_list`, `assignment_list_tomos`, `occupation_list_out`, `occupation_list_out_pol`, `occupation_list_out_tomos`, `mode_occupation_losses`, `mode_occupation_tomos`, `int_state`, `int_state_list`, `multinomialcoeff`, `multinomialcoeff_tomos`.
+- **Transversals & permutations** — `transversal`, `transversal_pol_mode`, `transversal_tomos`, `vec_perm`, `vec_state`, `npermutek`, `perm`, `combinator`, `VChooseKO` (MEX), `cumsumall` (MEX).
+- **State construction** — `superposition`, `phaseAddition`, `rho_coeff`, `pol_mode`.
+- **Unitaries** — `unitary_losses`, `unitary_tomos`.
+- **Probability evaluation** — `prob_vec`, `prob`, `OutputProbabilities`, `coincIndexing`, `channel_combination`, `reduced_out_events`.
+- **Coincidence routines** — `CoincCollectiveInt`, `CoincCollectiveInt_Tomos`, `CoincCollectiveInt_losses`, `CoincCollectiveInt_losseskFold`.
+- **Utilities** — `parfor_wait` (waitbar that works inside `parfor`), `RefreshWaitBar`, `build_mex` (MEX builder), `E_vec`, `I_transversal`.
+
+## Citing
+
+If you use this code, please cite the original paper:
+
+> Tommaso Faleo, Eric Brunner, Jonathan W. Webb, Alexander Pickston, Joseph Ho, Gregor Weihs, Andreas Buchleitner, Christoph Dittel, Gabriel Dufour, Alessandro Fedrizzi, Robert Keil.
+> *Entanglement-induced collective many-body interference*. Science Advances, 2024. doi:[10.1126/sciadv.adp9030](https://doi.org/10.1126/sciadv.adp9030).
+
+A machine-readable [`CITATION.cff`](CITATION.cff) is included so GitHub renders a "Cite this repository" button on the right sidebar.
 
 ## License
-For open source projects, say how it is licensed.
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+Released under the MIT License — see [LICENSE](LICENSE).
+
+This repository bundles a few utilities written by other MATLAB authors
+(`VChooseKO`, `combinator`, `cumsumall`, `parfor_wait`, `npermutek`); their
+attribution and licence terms are documented in
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

@@ -1,3 +1,13 @@
+% CALCULATIONVISIBILITY  Combine per-Fock-sector probabilities with SPDC rates.
+%   Takes the pc_NN coincidence-probability arrays produced by
+%   ExperimentSimulation_Tomos (which must already be in the workspace),
+%   multiplies them by the Sagnac-source emission rates and the measurement
+%   time, sums all multi-pair-emission contributions, and reports the raw and
+%   background-subtracted visibility V together with its propagated
+%   uncertainty for both the 2-source and 3-source (heralded) configurations.
+%
+%   Run this AFTER ExperimentSimulation_Tomos has populated the workspace.
+
 clc; close all;
 %%% PHOTON RATES FOR TWO SOURCES
     syms gamma n

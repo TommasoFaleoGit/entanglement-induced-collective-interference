@@ -1,5 +1,19 @@
+% PARAMETERSESTIMATION  Fit setup losses, BS reflectivities, and pump powers.
+%   Solves a 12-parameter optimisation that minimises the relative error
+%   between the simulated and measured singles, two-folds, three-folds, and
+%   four-fold backgrounds. The measured values are hardcoded inside the local
+%   parametersEvaluation function and correspond to the dataset used in the
+%   Sci. Adv. 2024 paper — replace them with your own measurements before
+%   re-fitting.
+%
+%   Three solvers are wired up: fmincon (SQP), ga + fmincon hybrid, and
+%   MultiStart (commented out by default). Requires Optimization Toolbox and
+%   Global Optimization Toolbox.
+%
+%   See also ExperimentSimulation_Tomos.
+
 clearvars; close all; clc;
-addpath('P:\Share\Users\Tommaso Faleo\Coding\Matlab Scripts\Collective interference\Functions\')
+addpath(genpath(fileparts(mfilename('fullpath'))));
 
 %% Optimization Algorithm 
 rng default % For reproducibility
@@ -275,7 +289,8 @@ function err = parametersEvaluation(parameters)
     % Repetition rate
     f = 80.9*10^6;
     
-    % Tau from DetectorModel
+    % Tau -> constant quantifying the nonlinear interaction of the medium
+    % (see details in Optics Express, Vol. 29, Issue 5, pp. 6991-7002)
     tau1 = 0.0594425;
     tau2 = 0.052992;
     
@@ -295,6 +310,7 @@ function err = parametersEvaluation(parameters)
     avgS1 = 844.7;
     avgS2 = 1436.4;
     
+    % Measured single detection events
     avgSingles1 = 1.5970976e7;
     avgSingles2 = 1.6037591e7;
     avgSingles3 = 1.7106402e7;

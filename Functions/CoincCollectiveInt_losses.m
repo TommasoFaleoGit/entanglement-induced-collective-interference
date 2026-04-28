@@ -36,8 +36,6 @@ function [pc_vec_red,phi] = CoincCollectiveInt_losses(R,phi_min,phi_max,eta_in,e
     i2 = [0 1]';
 
     % Internal assignment list and vector state
-%     I = int_state_list_general(N,R);    
-%     I_vec = vec_state(I,i1,i2);
     [I,I_transv,raw_bar_cI,raw_cI] = int_state(R);
     [c_I,bar_c_I] = phaseAddition(R,I_transv,raw_cI,raw_bar_cI,phase);
 

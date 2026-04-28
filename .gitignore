@@ -1,0 +1,23 @@
+# Local agent / IDE settings
+.claude/
+CLAUDE.md
+.vscode/
+.idea/
+
+# Python virtualenvs (rare but harmless)
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# MATLAB autosaves and build artefacts
+*.asv
+*.mexw64
+*.mexw32
+*.mexa64
+*.mexmaci64
+*.mexmaca64
+slprj/
+
+# Project-specific local files
+publisher/drivers.json

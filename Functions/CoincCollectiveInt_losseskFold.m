@@ -36,8 +36,6 @@ function [pc_fourFolds,pc_threeFoldsN,pc_threeFolds,pc_twoFoldsN,pc_twoFolds,phi
     i2 = [0 1]';
     
     % Internal assignment list and vector state
-    %     I = int_state_list_general(N,R);    
-    %     I_vec = vec_state(I,i1,i2);
     [~,I_transv,raw_bar_cI,raw_cI] = int_state(R);
     [~,~] = phaseAddition(R,I_transv,raw_cI,raw_bar_cI,phase);
     

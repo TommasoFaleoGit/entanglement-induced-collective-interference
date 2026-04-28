@@ -1,0 +1,57 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the original paper."
+title: "Entanglement-induced collective interference (simulation code)"
+abstract: >-
+  MATLAB simulation code accompanying the paper
+  'Entanglement-induced collective many-body interference'
+  (Science Advances, 2024). Implements the multi-photon transition-amplitude
+  formalism of Christoph Dittel's PhD thesis to compute output probabilities
+  of partially distinguishable / polarisation-entangled N-photon states
+  through balanced beam-splitter networks, with optional loss modes and
+  per-arm tomography stages.
+authors:
+  - family-names: "Faleo"
+    given-names: "Tommaso"
+    affiliation: "University of Innsbruck"
+license: MIT
+repository-code: "https://github.com/TommasoFaleoGit/entanglement-induced-collective-interference"
+preferred-citation:
+  type: article
+  title: "Entanglement-induced collective many-body interference"
+  doi: "10.1126/sciadv.adp9030"
+  journal: "Science Advances"
+  year: 2024
+  authors:
+    - family-names: "Faleo"
+      given-names: "Tommaso"
+      affiliation: "University of Innsbruck"
+    - family-names: "Brunner"
+      given-names: "Eric"
+      affiliation: "University of Freiburg"
+    - family-names: "Webb"
+      given-names: "Jonathan W."
+      affiliation: "Heriot-Watt University"
+    - family-names: "Pickston"
+      given-names: "Alexander"
+      affiliation: "Heriot-Watt University"
+    - family-names: "Ho"
+      given-names: "Joseph"
+      affiliation: "Heriot-Watt University"
+    - family-names: "Weihs"
+      given-names: "Gregor"
+      affiliation: "University of Innsbruck"
+    - family-names: "Buchleitner"
+      given-names: "Andreas"
+      affiliation: "University of Freiburg"
+    - family-names: "Dittel"
+      given-names: "Christoph"
+      affiliation: "University of Freiburg"
+    - family-names: "Dufour"
+      given-names: "Gabriel"
+      affiliation: "University of Freiburg"
+    - family-names: "Fedrizzi"
+      given-names: "Alessandro"
+      affiliation: "Heriot-Watt University"
+    - family-names: "Keil"
+      given-names: "Robert"
+      affiliation: "University of Innsbruck"

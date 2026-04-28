@@ -1,8 +1,21 @@
+% EXPERIMENTSIMULATION_TOMOS  Full lossy four-photon experiment simulation.
+%   Sums contributions from all relevant SPDC emission patterns (R_10, R_01,
+%   R_11, R_20, R_02, R_21, R_12, R_30, R_03), weights each by the squeezing-
+%   parameter-dependent emission rate, multiplies by the measurement time, and
+%   fits a + b*cos(c*phi + d) to extract two-source visibilities (with and
+%   without per-arm tomography stages, with and without background subtraction).
+%   Slowest script in the repository — expect hours for n_point >= 30.
+%
+%   Requires Curve Fitting and Symbolic Math toolboxes in addition to the
+%   Parallel Computing toolbox.
+%
+%   See also CoincCollectiveInt_Tomos, CalculationVisibility, ParametersEstimation.
+
 clearvars; close all;
 clc;
 
 %% Input parameters
-addpath('P:\Share\Users\Tommaso Faleo\Coding\Matlab Scripts\Collective interference\Functions\')
+addpath(genpath(fileparts(mfilename('fullpath'))));
 %%% eta_in takes into account the signal/idler collection efficiency and
 %%% the unitary input losses
 eta_source = [0.464462/0.725, 0.404663/0.725, 0.447424/0.8, 0.512735/0.8]*1;
