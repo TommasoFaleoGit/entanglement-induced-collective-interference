@@ -97,7 +97,7 @@ function [p,pc_fourFolds,pc_threeFoldsN,pc_threeFolds,pc_twoFoldsN,pc_twoFolds,p
     F_c = assignment_list(S(index_coinc,:),N);
     F_p_matrix = assignment_list(S(index_p_matrix,:),N);
     p_matrix = zeros(size(F_p_matrix,1),1/delta_phi);
-    WaitMessage = parfor_wait(delta_phi^(-1), 'Waitbar', true);
+    WaitMessage = parfor_wait(delta_phi^(-1), 'Waitbar', false);
     
     parfor k=1:delta_phi^(-1)
         phase_iter = [phi(k) phase(2:end)];
@@ -107,7 +107,7 @@ function [p,pc_fourFolds,pc_threeFoldsN,pc_threeFolds,pc_twoFoldsN,pc_twoFolds,p
         %pc(k,:) = prob_vec(indexR,S_mod(index_coinc),rho_e_iter,U,E,F_c);
         p_matrix(:,k) = prob_vec(indexR,S_mod(index_p_matrix),rho_e_iter,U,E,F_p_matrix);
         WaitMessage.Send;
-        pause(0.00001);
+        %pause(0.00001);
     end
     WaitMessage.Destroy
     
@@ -125,14 +125,6 @@ function [p,pc_fourFolds,pc_threeFoldsN,pc_threeFolds,pc_twoFoldsN,pc_twoFolds,p
         pc_twoFoldsN(k,:) = sum(p_matrix(logical(sum(index_p_matrix==str2num(cell2mat(index_twoFoldsN(k == index_twoFoldsNCounter,1))),2)),:),1); 
     end
     
-    
-%     figure()
-%     plot(phi,pc_fourFolds,'o')
-%     grid on
-%     xlabel('\phi_{coll}')
-%     ylabel(['Probability ',num2str(n),'-fold coincidences'])
-%     set(gca,'XTick',[phi_min:pi/2:phi_max])
-%     set(gca,'XTickLabel',{'-\pi/2', '0', '\pi/2', '\pi', '3\pi/2', '2\pi', '5\pi/2'})
     
     % ADDITIONAL TOMO STAGES
     D = S_reduced(index_p_matrix,:);
@@ -167,16 +159,6 @@ function [p,pc_fourFolds,pc_threeFoldsN,pc_threeFolds,pc_twoFoldsN,pc_twoFolds,p
     
     % Probabilities
     p = OutputProbabilities(p_matrix,U_tomos,D_ext,n,D_mod,SigmaD,J,Q_mod,K,indexList);
-    
-%     figure()
-%     plot(phi,p(1).FourFoldsTot(1,:),'o')
-%     hold on
-%     plot(phi,p(1).FourFoldsNTot(1,:),'o')
-%     grid on
-%     xlabel('\phi_{coll}')
-%     ylabel(['Probability ',num2str(n),'-fold coincidences'])
-%     set(gca,'XTick',[phi_min:pi/2:phi_max])
-%     set(gca,'XTickLabel',{'-\pi/2', '0', '\pi/2', '\pi', '3\pi/2', '2\pi', '5\pi/2'})
 
 end
 

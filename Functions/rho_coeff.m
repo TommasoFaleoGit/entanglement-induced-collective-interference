@@ -1,15 +1,12 @@
-function rho = rho_coeff(Sigma,Omega,R_mod)
+function rho = rho_coeff(Sigma,Omega,R_mod) %#ok<INUSL>
+% RHO_COEFF  Reduced external density matrix obtained by tracing out the internal state.
+%   rho(k,kk) = <Omega(kk,:) | Omega(k,:)> / R_mod
+%             = (Omega * Omega') / R_mod
+%
+%   Mathematically identical to rho_coeff_legacy.m, but evaluates the
+%   dim*(dim+1)/2 inner products as a single Hermitian matrix multiply.
+%   The Sigma argument is retained for backward compatibility but is no
+%   longer used: dim is read from Omega.
 
-    dim = size(Sigma,1);
-    rho_upper = zeros(dim);
-    rho_diag = zeros(dim);
-    
-    for k = 1:dim
-        rho_diag(k,k) = dot(Omega(k,:),Omega(k,:));
-        for kk = k+1:dim
-            rho_upper(k,kk) = dot(Omega(kk,:),Omega(k,:));
-        end
-    end
-    rho = (rho_upper+rho_upper'+rho_diag)/R_mod;
-    %rho = (rho_upper+rho_upper'-eye(size(Sigma,1)).*diag(rho_upper))/R_mod;
+    rho = (Omega * Omega') / R_mod;
 end

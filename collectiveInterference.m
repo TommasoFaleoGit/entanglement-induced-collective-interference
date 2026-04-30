@@ -68,7 +68,7 @@ p_matrix = zeros(size(F,1),n_point);
 
 F_c = assignment_list(S(index_coinc,:),N);
 
-WaitMessage = parfor_wait(delta_phi^(-1), 'Waitbar', true);
+WaitMessage = parfor_wait(delta_phi^(-1), 'Waitbar', false);
 
 parfor k=1:delta_phi^(-1)
     phase_iter = [phi(k) phase_add];
@@ -138,7 +138,7 @@ pc_kFold = zeros(1/delta_phi,length(indexTot));
 kFoldsCoinc = zeros(size(index_kFolds,1),1/delta_phi);
 kFoldsNCoinc = zeros(size(index_kFoldsN,1),1/delta_phi);
 
-WaitMessage = parfor_wait(delta_phi^(-1), 'Waitbar', true);
+WaitMessage = parfor_wait(delta_phi^(-1), 'Waitbar', false);
 
 parfor k=1:delta_phi^(-1)
     phase_iter = [phi(k) 0 0 0];

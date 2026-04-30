@@ -13,7 +13,7 @@ function [cI,bar_cI] = phaseAddition(R,I_transv,cI,bar_cI,phase)
         end
     else
         index = [1 2:2:(n-1) n];
-        parfor k = 1:size(I_transv,1)
+        for k = 1:size(I_transv,1)
             for m=index
                 if R(m)~=0
                     if or(m==1,m==n)

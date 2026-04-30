@@ -12,7 +12,8 @@ Dittel's formalism allows the calculation of the state evolution by simultaneous
 ```matlab
 % From the MATLAB command window, after cloning the repository:
 cd path/to/entanglement-induced-collective-interference
-Functions/build_mex          % one-time: compile the MEX accelerators
+addpath(genpath(pwd));        % register Functions/ on the path
+build_mex                     % one-time: compile the MEX accelerators
 collectiveInterference        % lossless reference simulation
 ```
 
@@ -31,7 +32,9 @@ measurement time.
 ├── ExperimentSimulation_Tomos.m                % Full lossy + tomography simulation
 ├── ParametersEstimation.m                      % Optimization of losses/BS/power
 ├── CalculationVisibility.m                     % Visibility from rates × probabilities
-├── Functions/                                  % Library of helper routines + MEX sources
+├── Functions/                                  % Helper routines + MEX sources
+│   ├── legacy/                                 % Pre-optimisation snapshots, kept for reference
+│   └── tests/                                  % Correctness + speed smoke tests (run before any release)
 ├── LICENSE                                     % MIT licence
 ├── THIRD_PARTY_NOTICES.md                      % Attribution for bundled FEX utilities
 └── CITATION.cff                                % Citation metadata
@@ -107,8 +110,29 @@ The single-particle unitary $U$ is built once per simulation:
 - **State construction** — `superposition`, `phaseAddition`, `rho_coeff`, `pol_mode`.
 - **Unitaries** — `unitary_losses`, `unitary_tomos`.
 - **Probability evaluation** — `prob_vec`, `prob`, `OutputProbabilities`, `coincIndexing`, `channel_combination`, `reduced_out_events`.
-- **Coincidence routines** — `CoincCollectiveInt`, `CoincCollectiveInt_Tomos`, `CoincCollectiveInt_losses`, `CoincCollectiveInt_losseskFold`.
+- **Coincidence routines** — `CoincCollectiveInt`, `CoincCollectiveInt_Tomos`, `CoincCollectiveInt_Tomos_unparallel` (serial variant for profiling/debugging), `CoincCollectiveInt_losses`, `CoincCollectiveInt_losseskFold`.
+- **Optimiser entry point** — `coincidenceProbability` (called by `ParametersEstimation.m`; uses a `persistent` R-keyed cache to avoid recomputing R-only precompute on every fitness evaluation).
 - **Utilities** — `parfor_wait` (waitbar that works inside `parfor`), `RefreshWaitBar`, `build_mex` (MEX builder), `E_vec`, `I_transversal`.
+
+### Tests (`Functions/tests/`)
+
+Smoke tests that compare the optimised functions against their pre-optimisation reference implementations in `Functions/legacy/`. Run all of them from the MATLAB command window after cloning to confirm the pipeline is numerically equivalent on your platform:
+
+```matlab
+test_prob_vec
+test_rho_coeff
+test_superposition
+test_vec_state
+test_indexing_pipeline
+test_coincidenceProbability
+TestVChooseKO          % third-party, sanity-checks the VChooseKO MEX build
+```
+
+All `test_*` scripts assert pointwise agreement between the new and legacy code at machine precision (≈10⁻¹⁶ relative).
+
+### Legacy snapshots (`Functions/legacy/`)
+
+Pre-optimisation reference copies of the files that were rewritten in 2026-04 (`prob_vec`, `rho_coeff`, `superposition`, `vec_state`, `vec_perm`, `coincIndexing`, `OutputProbabilities`, `occupation_list_out_tomos`, `coincidenceProbability`). Kept for the test suite and for anyone wanting to reproduce the original behaviour. Not on the path of normal scripts.
 
 ## Citing
 

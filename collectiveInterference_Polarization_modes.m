@@ -74,7 +74,7 @@ F_c = assignment_list(S(index_coinc,:),N);
 phi = linspace(0,2*pi,n_points);
 pc = zeros(length(phi),1);
 
-WaitMessage = parfor_wait(length(phi), 'Waitbar', true);
+WaitMessage = parfor_wait(length(phi), 'Waitbar', false);
 
 parfor k = 1:length(phi)
     phase_iter = [phi(k) 0 0];
@@ -129,7 +129,7 @@ end
 % 
 % p_kFold = zeros(length(phi),1);
 % 
-% WaitMessage = parfor_wait(length(phi), 'Waitbar', true);
+% WaitMessage = parfor_wait(length(phi), 'Waitbar', false);
 % 
 % parfor k = 1:length(phi)
 %     phase_iter = [phi(k) 0 0];

@@ -21,3 +21,11 @@ slprj/
 
 # Project-specific local files
 publisher/drivers.json
+
+# Profiler
+profile_results/
+*.pdf
+Test_speed.m
+
+# Legacy parameter estimation
+ParametersEstimation_legacy.m

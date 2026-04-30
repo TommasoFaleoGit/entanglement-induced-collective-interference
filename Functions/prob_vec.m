@@ -1,22 +1,35 @@
 function p = prob_vec(indexR,S_mod,rho_e,U,E,F)
+% PROB_VEC  Output detection probabilities, vectorised.
+%   p(F) = S_mod(F) * Re[ A(F,:) * rho_e * A(F,:)' ],
+%   with A(F,mu) = prod_k U(F_k, E^mu_k).
+%
+%   Mathematically identical to the legacy implementation in
+%   prob_vec_legacy.m, but evaluates the (mu, nu) double sum as a single
+%   BLAS-backed matrix product instead of an interpreted triple loop, and
+%   precomputes each permuted assignment list once instead of |F| times.
 
-    %prod_vec = zeros(1,size(indexR,2));
-    p = zeros(size(F,1),1);
+    nSigma = size(indexR,1);
+    N      = size(indexR,2);
+    nF     = size(F,1);
+    dimU   = size(U,1);
 
-    parfor n = 1:length(p)
-        prod = 1;
-        for k = 1:size(indexR,1)
-            Emu = perm(indexR,E,k);
-            for kk = 1:size(indexR,1)
-                Enu = perm(indexR,E,kk);
-                for kkk = 1:size(indexR,2)
-                    prod = prod*U(F(n,kkk),Emu(kkk))*conj(U(F(n,kkk),Enu(kkk)));
-                    %prod_vec(kkk) = U(F(n,kkk),Emu(kkk))*conj(U(F(n,kkk),Enu(kkk)));
-                end
-                p(n) = p(n) + real(rho_e(k,kk)*prod);
-                prod = 1;
-            end
-        end
-        p(n) = S_mod(n)*p(n);
+    % --- Precompute the permuted assignment list for every orbit rep
+    Eperm = zeros(nSigma, N);
+    for k = 1:nSigma
+        Eperm(k,:) = perm(indexR, E, k);
     end
+
+    % --- Build A(F, mu) = prod_k U(F_k, Eperm(mu, k))
+    %     Each iteration of k below multiplies in one factor of the product;
+    %     U(idx) is a vectorised gather using linear indexing.
+    A = ones(nF, nSigma);
+    for k = 1:N
+        rowIdx = F(:, k);                            % nF x 1
+        colIdx = Eperm(:, k).';                      % 1  x nSigma
+        idx    = rowIdx + (colIdx - 1) * dimU;       % nF x nSigma  (linear into U)
+        A      = A .* U(idx);
+    end
+
+    % --- Rowwise quadratic form: p(F) = S_mod(F) * real( A(F,:) * rho_e * A(F,:)' )
+    p = S_mod(:) .* real( sum( (A * rho_e) .* conj(A), 2 ) );
 end

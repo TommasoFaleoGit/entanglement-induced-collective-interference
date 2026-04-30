@@ -131,6 +131,28 @@ gamma2 = sqrt(p2*tau2);
         %title('R_{03} Lossy 4-fold coincidences')
         [pc_03,pc_fourFolds03,pc_threeFoldsN03,pc_threeFolds03,pc_twoFoldsN03,pc_twoFolds03] = CoincCollectiveInt_Tomos(R_03,phi_min,phi_max,eta_in,eta_out,nu_bs,n_point,nu_tomos,entangledState);
         %title('R_{03} Lossy 4-fold coincidences')
+    
+    %%%% EIGHT-PHOTON EMISSION FROM BOTH SOURCES
+        
+        % %%%%% two emission + two emissions
+        % R_22 = [2 2 2 2];
+        % 
+        % [pc_22,pc_fourFolds22,pc_threeFoldsN22,pc_threeFolds22,pc_twoFoldsN22,pc_twoFolds22] = CoincCollectiveInt_Tomos(R_22,phi_min,phi_max,eta_in,eta_out,nu_bs,n_point,nu_tomos,entangledState);
+        % 
+        % %%%%% three emission + one emission
+        % R_31 = [3 1 1 3];
+        % R_13 = [1 3 3 1];
+        % 
+        % [pc_31,pc_fourFolds31,pc_threeFoldsN31,pc_threeFolds31,pc_twoFoldsN31,pc_twoFolds31] = CoincCollectiveInt_Tomos(R_31,phi_min,phi_max,eta_in,eta_out,nu_bs,n_point,nu_tomos,entangledState);
+        % [pc_13,pc_fourFolds13,pc_threeFoldsN13,pc_threeFolds13,pc_twoFoldsN13,pc_twoFolds13] = CoincCollectiveInt_Tomos(R_13,phi_min,phi_max,eta_in,eta_out,nu_bs,n_point,nu_tomos,entangledState);
+        % 
+        % %%%%% four emissions one source
+        % R_40 = [4 0 0 4];
+        % R_04 = [0 4 4 0];
+        % 
+        % [pc_40,pc_fourFolds40,pc_threeFoldsN40,pc_threeFolds40,pc_twoFoldsN40,pc_twoFolds40] = CoincCollectiveInt_Tomos(R_40,phi_min,phi_max,eta_in,eta_out,nu_bs,n_point,nu_tomos,entangledState);
+        % [pc_04,pc_fourFolds04,pc_threeFoldsN04,pc_threeFolds04,pc_twoFoldsN04,pc_twoFolds04] = CoincCollectiveInt_Tomos(R_04,phi_min,phi_max,eta_in,eta_out,nu_bs,n_point,nu_tomos,entangledState);
+
 
 %%    PHOTON RATES FOR TWO SOURCES
 
@@ -277,26 +299,26 @@ gamma2 = sqrt(p2*tau2);
 %%
     %%%% EIGHT-PHOTON EMISSION FROM BOTH SOURCES
 
-%         %%%% two emissions from each source
-%         %r_22 = 0.02246;
-%         p_22_sym = subs(p,[gamma n],[gamma_sources 2])*subs(p,[gamma n],[gamma_sources 2]);
-%         r_22 = f*double(p_22_sym);
-% 
-%         Nc_22 = meas_time*r_22*pc_fourFolds22;
-%     
-%         %%%% One emission + three emissions
-%         r_13 = r_22;
-%         r_31 = r_13;
-%         
-%         Nc_13 = meas_time*r_13*pc_fourFolds13;
-%         Nc_31 = meas_time*r_31*pc_fourFolds31;
-% 
-%         %%%% Four emissions from one source
-%         r_40 = r_22;
-%         r_04 = r_40;
-% 
-%         Nc_40 = meas_time*r_40*pc_fourFolds40;
-%         Nc_04 = meas_time*r_04*pc_fourFolds04;
+        % %%%% two emissions from each source
+        % %r_22 = 0.02246;
+        % p_22_sym = subs(pSagnac1,[gamma n],[gamma_sources 2])*subs(pSagnac2,[gamma n],[gamma_sources 2]);
+        % r_22 = f*double(p_22_sym);
+        % 
+        % Nc_22 = meas_time*r_22*pc_fourFolds22;
+        % 
+        % %%%% One emission + three emissions
+        % r_13 = r_22;
+        % r_31 = r_13;
+        % 
+        % Nc_13 = meas_time*r_13*pc_fourFolds13;
+        % Nc_31 = meas_time*r_31*pc_fourFolds31;
+        % 
+        % %%%% Four emissions from one source
+        % r_40 = r_22;
+        % r_04 = r_40;
+        % 
+        % Nc_40 = meas_time*r_40*pc_fourFolds40;
+        % Nc_04 = meas_time*r_04*pc_fourFolds04;
 %%
 %%% TOTAL COINCIDENCES
 
@@ -356,20 +378,6 @@ str = {['C=a+b*cos(c\phi+d), V=', num2str(round(V_fourFolds,2)), '\pm', num2str(
 strTomos = {['C=a+b*cos(c\phi+d), V=', num2str(round(V_fourFoldsTomos,2)), '\pm', num2str(round(err_V_fourFoldsTomos,3)), ', a=', num2str(round(coeffFourFoldsTomos(1),1)), ', b=', num2str(round(coeffFourFoldsTomos(2),1)), ', c=', num2str(round(coeffFourFoldsTomos(3),2)), ', d=', num2str(round(coeffFourFoldsTomos(4),2))]};
 strNTomos = {['C=a+b*cos(c\phi+d), V=', num2str(round(V_fourFoldsNTomos,2)), '\pm', num2str(round(err_V_fourFoldsNTomos,3)), ', a=', num2str(round(coeffFourFoldsNTomos(1),1)), ', b=', num2str(round(coeffFourFoldsNTomos(2),1)), ', c=', num2str(round(coeffFourFoldsNTomos(3),2)), ', d=', num2str(round(coeffFourFoldsNTomos(4),2))]};
 
-
-% figure()
-% errorbar(phi,fourFolds,err_vec,'.')
-% hold on
-% plot(dataFitFourFolds,phi,fourFolds)
-% %plot(phi,predictFourFolds,'m--')
-% annotation('textbox',dim,'String',str,'FitBoxToText','on');
-% xlabel('\phi_{coll} (rad)')
-% ylabel(['Four-fold coinc./ ', num2str(meas_time), 's'])
-% legend({'Data simulated', '','Fit'},...
-%        'FontSize',8,'Location','northwest')
-% set(gca,'XTick',[phi_min:pi/2:phi_max])
-% set(gca,'XTickLabel',{'-\pi/2', '0', '\pi/2', '\pi', '3\pi/2', '2\pi', '5\pi/2'})
-% grid on
 
 figure()
 errorbar(phi,fourFoldsTomos,err_vecTomos,'.')
@@ -479,20 +487,6 @@ str_backsub = {['C=a+b*cos(c\phi+d), V=', num2str(round(V_fourFolds_backsub,2)),
 str_backsubTomos = {['C=a+b*cos(c\phi+d), V=', num2str(round(V_fourFolds_backsubTomos,2)), '\pm', num2str(round(err_V_fourFolds_backsubTomos,3)), ', a=', num2str(round(coeff_backsubTomos(1),1)), ', b=', num2str(round(coeff_backsubTomos(2),1)), ', c=', num2str(round(coeff_backsubTomos(3),2)), ', d=', num2str(round(coeff_backsubTomos(4),2))]};
 str_backsubNTomos = {['C=a+b*cos(c\phi+d), V=', num2str(round(V_fourFolds_backsubNTomos,2)), '\pm', num2str(round(err_V_fourFolds_backsubNTomos,3)), ', a=', num2str(round(coeff_backsubNTomos(1),1)), ', b=', num2str(round(coeff_backsubNTomos(2),1)), ', c=', num2str(round(coeff_backsubNTomos(3),2)), ', d=', num2str(round(coeff_backsubNTomos(4),2))]};
 
-
-% figure()
-% errorbar(phi,fourFolds_backsub,err_vec_backsub,'.')
-% hold on
-% plot(dataFitFourFolds_backsub,phi,fourFolds_backsub)
-% %plot(phi,predict_backsub,'m--')
-% annotation('textbox',dim,'String',str_backsub,'FitBoxToText','on');
-% xlabel('\phi_{coll} (rad)')
-% ylabel(['Four-fold coinc./ ', num2str(meas_time), 's'])
-% legend({'Data simulated', '','Fit'},...
-%        'FontSize',8,'Location','northwest')
-% set(gca,'XTick',[phi_min:pi/2:phi_max])
-% set(gca,'XTickLabel',{'-\pi/2', '0', '\pi/2', '\pi', '3\pi/2', '2\pi', '5\pi/2'})
-% grid on
 
 figure()
 errorbar(phi,fourFolds_backsubTomos,err_vec_backsubTomos,'.')
